@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pocket Kit</title>
+  <link rel="manifest" href="./manifest.json" />
+  <style>
+    body { font-family: system-ui, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 16px; }
+    .card { max-width: 680px; margin: auto; background: #1e293b; border-radius: 14px; padding: 18px; }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    button, select, input, textarea { border-radius: 8px; border: 1px solid #475569; padding: 10px; font-size: 15px; }
+    button { background: #3b82f6; color: #fff; border: none; cursor: pointer; }
+    input, textarea, select { width: 100%; box-sizing: border-box; background: #0f172a; color: #fff; margin-top: 6px; margin-bottom: 10px; }
+    .hidden { display: none; }
+    .box { background: #0f172a; padding: 12px; border-radius: 10px; white-space: pre-wrap; margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+      <h2 style="margin:0;">Pocket Kit</h2>
+      <select id="lang" style="width:auto;" onchange="setLang()">
+        <option value="hi">हिन्दी</option>
+        <option value="en">English</option>
+      </select>
+    </div>
+
+    <div class="tabs" style="margin-top:12px;">
+      <button onclick="showTab('bill')" id="t-bill">Bill / WhatsApp</button>
+      <button onclick="showTab('notes')" id="t-notes">Notes & Quiz</button>
+      <button onclick="showTab('card')" id="t-card">Share Card</button>
+    </div>
+
+    <div id="bill">
+      <input id="cust" placeholder="ग्राहक का नाम / Customer Name" />
+      <input id="amt" type="number" placeholder="राशि / Amount (₹)" />
+      <button onclick="makeBill()">WhatsApp मैसेज बनाओ</button>
+      <div id="billOut" class="box"></div>
+    </div>
+
+    <div id="notes" class="hidden">
+      <textarea id="rawText" rows="4" placeholder="यहाँ टॉपिक या पैराग्राफ पेस्ट करें..."></textarea>
+      <button onclick="makeQuiz()">नोट्स और क्विज़ बनाओ</button>
+      <div id="notesOut" class="box"></div>
+    </div>
+
+    <div id="card" class="hidden">
+      <input id="biz" placeholder="नाम या बिज़नेस / Name or Business" />
+      <input id="phone" placeholder="WhatsApp नंबर / Phone" />
+      <button onclick="makeCard()">कार्ड तैयार करो</button>
+      <div id="cardOut" class="box"></div>
+    </div>
+  </div>
+  <script>
+    function showTab(id) {
+      ['bill','notes','card'].forEach(t => document.getElementById(t).classList.toggle('hidden', t !== id));
+    }
+    function makeBill() {
+      const c = cust.value || 'Customer', a = amt.value || '0';
+      billOut.textContent = `नमस्ते ${c}, आपका बिल ₹${a} है। कृपया भुगतान करें।`;
+    }
+    function makeQuiz() {
+      const lines = rawText.value.split('.').map(s => s.trim()).filter(Boolean);
+      notesOut.textContent = lines.length
+        ? lines.map((l,i) => `${i+1}. ${l}\nQ: "${l.slice(0,25)}..." के बारे में क्या सही है?`).join('\n\n')
+        : 'पहले कुछ टेक्स्ट लिखें।';
+    }
+    function makeCard() {
+      cardOut.textContent = `${biz.value || 'My Business'}\nWhatsApp: ${phone.value || '-'}`;
+    }
+    function setLang() {
+      const hi = lang.value === 'hi';
+      document.getElementById('t-bill').textContent = hi ? 'बिल / WhatsApp' : 'Bill / WhatsApp';
+      document.getElementById('t-notes').textContent = hi ? 'नोट्स और क्विज़' : 'Notes & Quiz';
+      document.getElementById('t-card').textContent = hi ? 'शेयर कार्ड' : 'Share Card';
+    }
+  </script>
+</body>
+</html>
